@@ -132,6 +132,7 @@ footer{max-width:1180px;margin:20px auto;padding:0 16px;color:var(--mut);font-si
       <summary><strong>1. Installationsskript (.ps1)</strong></summary>
       <ol>
         <li>Programme oben ankreuzen.</li>
+        <li>Bei jedem Programm, das nicht als <em>portabel</em> markiert ist, öffnet sich vor der Installation ein Fenster zur Ordnerwahl. Dort den Zielordner auswählen oder auf <em>Abbrechen</em> klicken, dann wird dieses Programm übersprungen.</li>
         <li>Unten auf <em>Skript-Text anzeigen</em> klicken, dann auf <em>Kopieren</em>.</li>
         <li>Die Windows-Suche öffnen, <em>Editor</em> eingeben und öffnen.</li>
         <li>Den kopierten Text mit Strg+V einfügen.</li>
@@ -179,6 +180,44 @@ footer{max-width:1180px;margin:20px auto;padding:0 16px;color:var(--mut);font-si
         <li>Im Fenster auf <em>Erweiterung hinzufügen</em> klicken.</li>
       </ol>
       <p class="note">Opera kann Erweiterungen aus dem Chrome Web Store meist ebenfalls installieren. Das habe ich nicht getestet.</p>
+    </details>
+
+    <details class="box">
+      <summary><strong>5. Installer (.exe)</strong></summary>
+      <ol>
+        <li>Programme oben ankreuzen.</li>
+        <li>Unten auf <em>Installer (.exe) speichern</em> klicken. Die Datei <em>TinyIT-Toolbox.exe</em> landet im Ordner <em>Downloads</em>.</li>
+        <li>Im Ordner <em>Downloads</em> die Datei doppelklicken.</li>
+        <li>Erscheint die Warnung von Windows, auf <em>Weitere Informationen</em> und dann auf <em>Trotzdem ausführen</em> klicken.</li>
+        <li>Im Fenster die gewünschten Programme ankreuzen und auf <em>Ausgewählte installieren</em> klicken.</li>
+        <li>Bei jedem Programm, das nicht als <em>portabel</em> markiert ist, den Zielordner wählen oder mit <em>Abbrechen</em> überspringen.</li>
+        <li>Erscheint eine Abfrage der Benutzerkontensteuerung, mit <em>Ja</em> bestätigen.</li>
+        <li>Warten, bis <em>Fertig</em> im Protokoll steht.</li>
+      </ol>
+      <p class="note">Die Datei ist nicht signiert, deshalb kommt die Warnung. Lade sie nur von dieser Seite.</p>
+    </details>
+
+    <details class="box">
+      <summary><strong>6. Skript als Datei speichern (.ps1)</strong></summary>
+      <ol>
+        <li>Programme oben ankreuzen.</li>
+        <li>Unten auf <em>Skript (.ps1) speichern</em> klicken. Die Datei <em>TinyIT-Toolbox.ps1</em> landet im Ordner <em>Downloads</em>.</li>
+        <li>Die Datei mit der rechten Maustaste anklicken und <em>Mit PowerShell ausführen</em> wählen.</li>
+        <li>Falls eine Meldung über <em>Ausführung deaktiviert</em> erscheint, diesen Befehl eingeben: <code>Set-ExecutionPolicy -Scope Process Bypass</code> und dann die Datei erneut starten.</li>
+        <li>Im Fenster die Programme ankreuzen, Zielordner wählen oder überspringen wie bei Abschnitt 5.</li>
+      </ol>
+      <p class="note">Das Fenster ist dasselbe wie in Abschnitt 5, nur als Datei statt als .exe. Den Skript-Text aus Abschnitt 1 musst du dagegen erst kopieren und einfügen.</p>
+    </details>
+
+    <details class="box">
+      <summary><strong>7. Liste sichern und laden</strong></summary>
+      <ol>
+        <li>Unten auf <em>Liste sichern / laden</em> klicken.</li>
+        <li>Den Text im Feld markieren und kopieren.</li>
+        <li>Die Windows-Suche öffnen, <em>Editor</em> eingeben, den Text einfügen und über <em>Datei → Speichern unter</em> als <em>meine-liste.txt</em> speichern.</li>
+        <li>Zum Laden: Seite öffnen, unten auf <em>Liste sichern / laden</em> klicken, den gespeicherten Text in das Feld einfügen und auf <em>Übernehmen</em> klicken.</li>
+      </ol>
+      <p class="note">Die Auswahl wird im Browser auf diesem Gerät gespeichert. Auf einem anderen Gerät hilft die gespeicherte Liste beim Wiederherstellen.</p>
     </details>
 
     <details class="box">
