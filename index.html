@@ -132,7 +132,7 @@ footer{max-width:1180px;margin:20px auto;padding:0 16px;color:var(--mut);font-si
       <summary><strong>1. Installationsskript (.ps1)</strong></summary>
       <ol>
         <li>Programme oben ankreuzen.</li>
-        <li>Unten auf <em>Skript (.ps1)</em> klicken, dann auf <em>Kopieren</em>.</li>
+        <li>Unten auf <em>Skript-Text anzeigen</em> klicken, dann auf <em>Kopieren</em>.</li>
         <li>Die Windows-Suche öffnen, <em>Editor</em> eingeben und öffnen.</li>
         <li>Den kopierten Text mit Strg+V einfügen.</li>
         <li>Über <em>Datei → Speichern unter</em> die Datei <em>installieren.ps1</em> auf dem Desktop speichern. Bei <em>Codierung</em> <em>UTF-8</em> wählen.</li>
@@ -283,7 +283,7 @@ footer{max-width:1180px;margin:20px auto;padding:0 16px;color:var(--mut);font-si
 <div class="bar">
   <div class="bar-in">
     <div class="count" id="count"></div>
-    <button class="btn" data-mode="ps">Skript (.ps1)</button>
+    <button class="btn" data-mode="ps">Skript-Text anzeigen</button>
     <button class="btn" data-mode="winget">winget-Befehle</button>
     <button class="btn" data-mode="links">Direktlinks</button>
     <button class="btn" data-mode="io">Liste sichern / laden</button>
@@ -472,7 +472,7 @@ function buildIO(){
 }
 
 const MODES = {
-  ps:     {title: 'Skript (.ps1)', build: buildPS, hint: 'In eine Datei namens installieren.ps1 einfügen und als Administrator ausführen.'},
+  ps:     {title: 'Skript-Text', build: buildPS, hint: 'In eine Datei namens installieren.ps1 einfügen und als Administrator ausführen.'},
   winget: {title: 'winget-Befehle', build: buildWinget, hint: 'Befehle einzeln oder als Liste in PowerShell einfügen.'},
   links:  {title: 'Direktlinks', build: buildLinks, hint: 'Links direkt aufrufen oder kopieren.'},
   io:     {title: 'Liste sichern / laden', build: buildIO, hint: 'Speichere den Text. Zum Laden den Text hier einfügen und „Übernehmen“ klicken.'}
