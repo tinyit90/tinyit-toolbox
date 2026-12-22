@@ -61,7 +61,7 @@ Die vollständige Liste findest du auf der [Webseite](https://tinyit90.github.io
 
 ## 📘 Anleitung für Einsteiger
 
-Die ausführliche Anleitung mit allen Varianten steht auf der [Webseite](https://tinyit90.github.io/tinyit-toolbox/) im Bereich **Anleitungen**.
+Die ausführliche Anleitung mit allen Varianten steht auf der [Webseite](https://tinyit90.github.io/tinyit-toolbox/) im Bereich **Anleitungen**. Dort kannst du jede Anleitung auch als PDF herunterladen.
 
 ## 🙋 Fragen oder Probleme?
 
