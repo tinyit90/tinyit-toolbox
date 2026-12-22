@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TinyIT Toolbox</title>
+<meta name="claude:search" content="TinyIT Toolbox: persönliche Programm- und Browser-Erweiterungs-Auswahl für Windows. Programme ankreuzen und als winget-Befehle, PowerShell-Skript, Direktlinks oder installierbare .exe exportieren. Eine Ninite-ähnliche Seite mit eigener Liste.">
+<style>
+:root{
+  --bg:#f5f7fb; --card:#ffffff; --fg:#111827; --mut:#6b7280; --bd:#e5e7eb;
+  --acc:#2563eb; --acc2:#7c3aed; --chip:#eef2ff; --ok:#059669; --warn:#b45309;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(15,23,42,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b0f17;--card:#141b29;--fg:#e5e9f2;--mut:#98a2b3;--bd:#222b3d;--chip:#1b2540;--shadow:none}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);padding-bottom:110px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+
+/* Header */
+.hero{background:linear-gradient(120deg,var(--acc),var(--acc2));color:#fff;padding:22px 20px 18px}
+.hero-in{max-width:1180px;margin:auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.hero img{width:56px;height:56px;border-radius:14px;background:#fff;padding:4px}
+.hero h1{margin:0;font-size:22px;letter-spacing:.2px}
+.hero p{margin:2px 0 0;opacity:.9;font-size:13.5px}
+.hero .sp{flex:1}
+.search{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);border-radius:12px;padding:8px 12px;min-width:240px;flex:0 1 340px}
+.search input{background:transparent;border:0;outline:0;color:#fff;width:100%}
+.search input::placeholder{color:rgba(255,255,255,.8)}
+
+main{max-width:1180px;margin:0 auto;padding:16px 16px 0}
+
+/* Chips */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 12px;font-size:13px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip span{opacity:.7;margin-left:4px}
+
+/* Sections */
+.sec{margin:18px 0 8px;display:flex;align-items:baseline;gap:10px}
+.sec h2{font-size:16px;margin:0}
+.sec small{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+
+/* Cards */
+.card{position:relative;display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 12px 12px 12px;box-shadow:var(--shadow);cursor:pointer;transition:border-color .15s,transform .1s}
+.card:hover{border-color:var(--acc)}
+.card.on{border-color:var(--acc);box-shadow:0 0 0 2px rgba(37,99,235,.18),var(--shadow)}
+.card input{margin-top:3px;width:17px;height:17px;accent-color:var(--acc);flex:none}
+.card .t{font-weight:600;font-size:14.5px;line-height:1.25}
+.card .d{color:var(--mut);font-size:13px;margin-top:3px}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;align-items:center}
+.badge{font-size:11px;border-radius:6px;padding:2px 7px;background:var(--chip);color:var(--acc);font-weight:600}
+.badge.link{color:var(--warn);background:rgba(180,83,9,.12)}
+.badge.store{color:var(--ok);background:rgba(5,150,105,.12)}
+.ver{font-size:11.5px;color:var(--mut)}
+.card a.ext{font-size:12.5px;color:var(--acc);text-decoration:none;margin-top:6px;display:inline-block}
+.card .del{position:absolute;top:6px;right:6px;border:0;background:transparent;color:var(--mut);font-size:14px;padding:2px 6px;border-radius:6px}
+.card .del:hover{background:var(--chip)}
+
+.note{color:var(--mut);font-size:13px}
+.guide details.box summary{cursor:pointer}
+.guide ol,.guide ul{padding-left:20px;margin:8px 0}
+.guide li{margin:4px 0}
+.guide code{background:var(--chip);padding:1px 5px;border-radius:5px;font-size:13px}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:18px 0;box-shadow:var(--shadow)}
+.box h3{margin:0 0 6px;font-size:15px}
+
+/* Bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);box-shadow:0 -4px 16px rgba(15,23,42,.08);padding:10px 16px;z-index:9}
+.bar-in{max-width:1180px;margin:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.count{font-weight:600;margin-right:auto}
+.count small{display:block;font-weight:400;color:var(--mut)}
+.btn{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;padding:8px 13px}
+.btn:hover{border-color:var(--acc)}
+.btn.p{background:linear-gradient(120deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tab{border:1px solid var(--bd);background:transparent;color:var(--fg);border-radius:8px;padding:6px 10px;font-size:13px}
+.tab.on{background:var(--chip);border-color:var(--acc);color:var(--acc);font-weight:600}
+.panel{display:none;max-width:1180px;margin:0 auto 10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;box-shadow:var(--shadow)}
+.panel.open{display:block}
+.panel textarea{width:100%;height:230px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--fg);padding:10px;font:12.5px/1.45 ui-monospace,Consolas,monospace;resize:vertical}
+.panel .row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.form input,.form select{border:1px solid var(--bd);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--fg)}
+.form .btn{justify-self:start}
+details.add{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;margin:14px 0;box-shadow:var(--shadow)}
+details.add summary{cursor:pointer;font-weight:600}
+footer{max-width:1180px;margin:20px auto;padding:0 16px;color:var(--mut);font-size:12.5px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <img src="logo.png" alt="TinyIT Logo">
+    <div>
+      <h1>TinyIT Toolbox</h1>
+      <p>Programme und Browser-Erweiterungen auswählen, dann als Skript, winget-Befehle, Links oder .exe nutzen.</p>
+    </div>
+    <div class="sp"></div>
+    <label class="search">🔎 <input id="q" type="search" placeholder="Suchen …" autocomplete="off"></label>
+  </div>
+</header>
+
+<main>
+  <div class="chips" id="chips"></div>
+
+  <details class="add">
+    <summary>➕ Eigenes Programm hinzufügen</summary>
+    <div class="note" style="margin:8px 0">Eigene Einträge werden in diesem Browser gespeichert. Ohne winget-ID erscheint der Eintrag nur als Link.</div>
+    <form id="addf" class="form">
+      <input id="an" placeholder="Name (Pflicht)" required>
+      <select id="ac"></select>
+      <input id="aid" placeholder="winget-ID (optional), z. B. Vendor.App">
+      <input id="ad" placeholder="Kurzbeschreibung (optional)">
+      <input id="au" placeholder="Webseite / Download-Link (optional)">
+      <button class="btn p" type="submit">Hinzufügen</button>
+    </form>
+  </details>
+
+  <div id="list"></div>
+
+
+  <section class="guide" id="anleitung">
+    <div class="sec"><h2>📘 Anleitungen</h2><small>Schritt für Schritt, je nach Variante</small></div>
+
+    <details class="box">
+      <summary><strong>1. Installationsskript (.ps1)</strong></summary>
+      <ol>
+        <li>Programme oben ankreuzen.</li>
+        <li>Unten auf <em>Skript (.ps1)</em> klicken, dann auf <em>Kopieren</em>.</li>
+        <li>Die Windows-Suche öffnen, <em>Editor</em> eingeben und öffnen.</li>
+        <li>Den kopierten Text mit Strg+V einfügen.</li>
+        <li>Über <em>Datei → Speichern unter</em> die Datei <em>installieren.ps1</em> auf dem Desktop speichern. Bei <em>Codierung</em> <em>UTF-8</em> wählen.</li>
+        <li>Die Windows-Suche öffnen, <em>PowerShell</em> eingeben. Mit der rechten Maustaste auf das Ergebnis klicken und <em>Als Administrator ausführen</em> wählen.</li>
+        <li>Diesen Befehl eingeben und mit Enter bestätigen: <code>cd $env:USERPROFILE\Desktop</code></li>
+        <li>Danach: <code>.\installieren.ps1</code> eingeben und Enter drücken.</li>
+        <li>Falls eine Meldung über <em>Ausführung deaktiviert</em> erscheint, diesen Befehl eingeben: <code>Set-ExecutionPolicy -Scope Process Bypass</code> und dann Schritt 8 wiederholen.</li>
+        <li>Warten, bis <em>Fertig</em> erscheint. Dann das Fenster schließen.</li>
+      </ol>
+    </details>
+
+    <details class="box">
+      <summary><strong>2. winget-Befehle</strong></summary>
+      <ol>
+        <li>Programme oben ankreuzen.</li>
+        <li>Unten auf <em>winget-Befehle</em> klicken, dann auf <em>Kopieren</em>.</li>
+        <li>Die Windows-Suche öffnen, <em>PowerShell</em> eingeben und als Administrator starten.</li>
+        <li>Den Text mit Rechtsklick in das blaue Fenster einfügen und Enter drücken.</li>
+        <li>Bei Rückfragen <em>Y</em> eingeben und Enter drücken.</li>
+        <li>Warten, bis alle Zeilen durchgelaufen sind.</li>
+      </ol>
+      <p class="note">Tipp: Ist winget nicht vorhanden, hilft die Windows-Funktion <em>App-Installer</em> aus dem Microsoft Store.</p>
+    </details>
+
+    <details class="box">
+      <summary><strong>3. Direktlinks</strong></summary>
+      <ol>
+        <li>Programme oben ankreuzen.</li>
+        <li>Unten auf <em>Direktlinks</em> klicken, dann den gewünschten Link kopieren.</li>
+        <li>Den Link in die Adresszeile des Browsers einfügen und Enter drücken. Die Datei landet im Ordner <em>Downloads</em>.</li>
+        <li>Im Ordner <em>Downloads</em> die Datei doppelklicken.</li>
+        <li>Den Anweisungen folgen, meist mit <em>Weiter</em> oder <em>Next</em>.</li>
+      </ol>
+      <p class="note">Lade nur von den Links dieser Seite. Ein Hinweis auf einen unbekannten Herausgeber bedeutet nicht automatisch, dass etwas nicht stimmt. Wichtig ist nur, von der offiziellen Seite zu laden.</p>
+    </details>
+
+
+    <details class="box">
+      <summary><strong>4. Browser-Erweiterungen</strong></summary>
+      <ol>
+        <li>Im Bereich <em>Browser-Erweiterungen</em> auf <em>Im Chrome Web Store öffnen</em> klicken.</li>
+        <li>Auf <em>Zu Chrome hinzufügen</em> klicken.</li>
+        <li>Im Fenster auf <em>Erweiterung hinzufügen</em> klicken.</li>
+      </ol>
+      <p class="note">Opera kann Erweiterungen aus dem Chrome Web Store meist ebenfalls installieren. Das habe ich nicht getestet.</p>
+    </details>
+
+    <details class="box">
+      <summary><strong>Wichtige Begriffe, einfach erklärt</strong></summary>
+      <h4>Windows und Computer</h4>
+      <ul>
+        <li><strong>Betriebssystem:</strong> Die Grundsoftware des Computers, bei dir Windows.</li>
+        <li><strong>Treiber:</strong> Software, mit der Windows Geräte wie Grafikkarte oder Drucker ansteuert.</li>
+        <li><strong>Task-Manager:</strong> Zeigt laufende Programme und ihre Auslastung. Öffnen mit Strg+Umschalt+Esc.</li>
+        <li><strong>Autostart:</strong> Programme, die beim Anmelden automatisch starten.</li>
+        <li><strong>Neustart:</strong> PC ausschalten und wieder einschalten. Manche Installationen brauchen das.</li>
+        <li><strong>Arbeitsspeicher (RAM):</strong> Kurzer Zwischenspeicher für laufende Programme.</li>
+        <li><strong>Prozessor (CPU) und Grafikkarte (GPU):</strong> Die Bauteile für Rechenleistung und Grafik.</li>
+        <li><strong>SSD und Festplatte (HDD):</strong> Datenspeicher. SSDs sind deutlich schneller.</li>
+        <li><strong>Speicherplatz:</strong> Wie viel Platz auf dem Laufwerk noch frei ist.</li>
+      </ul>
+      <h4>Installation und Programme</h4>
+      <ul>
+        <li><strong>Installer / Setup:</strong> Programm, das eine Software auf den PC kopiert und einrichtet.</li>
+        <li><strong>Portable Version:</strong> Läuft ohne Installation direkt aus einem Ordner, zum Beispiel vom USB-Stick.</li>
+        <li><strong>Update:</strong> Neue Version, die Fehler behebt oder Funktionen ergänzt.</li>
+        <li><strong>Lizenz:</strong> Das Nutzungsrecht. Freeware ist kostenlos, Open Source hat offen einsehbaren Quellcode.</li>
+        <li><strong>Launcher:</strong> Startprogramm für Spiele, zum Beispiel Steam oder Epic Games.</li>
+        <li><strong>winget:</strong> Windows-eigener Paketmanager, der Programme installiert und aktualisiert.</li>
+        <li><strong>PowerShell:</strong> Ein Befehlsfenster, in das man Befehle eintippt.</li>
+        <li><strong>Registry:</strong> Zentrale Datenbank mit Windows-Einstellungen. Hier nur mit Vorsicht ändern.</li>
+      </ul>
+      <h4>Sicherheit</h4>
+      <ul>
+        <li><strong>Virenschutz:</strong> Programm, das Schadsoftware erkennt. Windows bringt Microsoft Defender mit.</li>
+        <li><strong>Malware:</strong> Oberbegriff für Schadsoftware, zum Beispiel Viren, Trojaner oder Erpressersoftware.</li>
+        <li><strong>Phishing:</strong> Gefälschte Nachrichten, die Passwörter oder Kontodaten stehlen sollen.</li>
+        <li><strong>Firewall:</strong> Schutz, der unerwünschte Verbindungen aus dem Netzwerk blockiert.</li>
+        <li><strong>Zwei-Faktor-Authentifizierung (2FA):</strong> Ein zweiter Nachweis beim Anmelden, zum Beispiel per App.</li>
+        <li><strong>Passwort-Manager:</strong> Speichert Passwörter verschlüsselt an einem Ort.</li>
+        <li><strong>Backup:</strong> Kopie wichtiger Daten, um sie nach einem Verlust zurückzuholen.</li>
+        <li><strong>SmartScreen:</strong> Windows-Schutz, der unbekannte Programme beim Start prüft.</li>
+        <li><strong>Unbekannter Herausgeber:</strong> Windows kann den Hersteller nicht prüfen. Das heißt nicht automatisch, dass etwas gefährlich ist.</li>
+      </ul>
+      <h4>Internet und Browser</h4>
+      <ul>
+        <li><strong>Browser:</strong> Programm zum Anzeigen von Webseiten, zum Beispiel Chrome, Firefox, Opera oder Brave.</li>
+        <li><strong>Erweiterung / Add-on:</strong> Zusatzfunktion für den Browser.</li>
+        <li><strong>Cookies:</strong> Kleine Dateien, die Webseiten im Browser speichern.</li>
+        <li><strong>Tracker:</strong> Dienste, die dein Surfverhalten verfolgen. Werbeblocker können sie stoppen.</li>
+        <li><strong>VPN:</strong> Verschlüsselte Verbindung über einen anderen Server.</li>
+        <li><strong>Cloud:</strong> Speicher oder Dienste im Internet, zum Beispiel Dropbox, OneDrive oder Google Drive.</li>
+        <li><strong>Synchronisation:</strong> Dateien auf mehreren Geräten gleich halten.</li>
+        <li><strong>Messenger:</strong> Chat-Programm, zum Beispiel WhatsApp, Signal oder Telegram.</li>
+      </ul>
+      <h4>Dateien und Medien</h4>
+      <ul>
+        <li><strong>Dateiendung:</strong> Die Buchstaben nach dem Punkt, zum Beispiel .pdf, .mp4 oder .zip. Sie zeigen das Dateiformat.</li>
+        <li><strong>Packen und Entpacken:</strong> Dateien verkleinern und wieder öffnen, zum Beispiel mit 7-Zip oder WinRAR.</li>
+        <li><strong>ISO-Datei:</strong> Abbild einer CD, DVD oder eines Installationsmediums.</li>
+        <li><strong>Codec:</strong> Programm, das Audio- oder Videodateien kodiert und dekodiert.</li>
+        <li><strong>Bootfähiger USB-Stick:</strong> Ein Stick, von dem der PC startet, zum Beispiel mit Rufus oder Ventoy.</li>
+        <li><strong>Slicer:</strong> Software, die ein 3D-Modell in Anweisungen für den 3D-Drucker umwandelt.</li>
+      </ul>
+      <h4>Netzwerk und Fernwartung</h4>
+      <ul>
+        <li><strong>IP-Adresse:</strong> Die Adresse, unter der ein Gerät im Netzwerk erreichbar ist.</li>
+        <li><strong>WLAN und LAN:</strong> Drahtlose bzw. kabelgebundene Netzwerkverbindung.</li>
+        <li><strong>Fernwartung:</strong> Ein anderer Computer steuert deinen über das Internet, zum Beispiel TeamViewer. Nur Personen zulassen, denen du vertraust.</li>
+        <li><strong>SSH und SFTP:</strong> Gesicherte Verbindung zu einem anderen Rechner bzw. zum Dateiaustausch.</li>
+        <li><strong>Virtuelle Maschine:</strong> Ein Computer im Computer, zum Beispiel mit VirtualBox.</li>
+      </ul>
+      <h4>Hardware und Zubehör</h4>
+      <ul>
+        <li><strong>Eingabegeräte:</strong> Maus und Tastatur, mit denen du den PC bedienst.</li>
+        <li><strong>Drucker und Scanner:</strong> Der Drucker druckt auf Papier, der Scanner macht digitale Kopien. Sie brauchen meist einen Treiber.</li>
+        <li><strong>Bildschirmauflösung:</strong> Anzahl der Bildpunkte, zum Beispiel 1920 x 1080.</li>
+        <li><strong>USB-C:</strong> Moderner, umkehrbarer Anschluss, über den oft auch Strom und Bild übertragen werden.</li>
+        <li><strong>Docking-Station:</strong> Zusatzgerät mit vielen Anschlüssen für ein Notebook.</li>
+      </ul>
+      <h4>Office und Dokumente</h4>
+      <ul>
+        <li><strong>PDF:</strong> Dokumentformat, das auf jedem Gerät gleich aussieht.</li>
+        <li><strong>Textverarbeitung:</strong> Programm zum Schreiben von Briefen und Texten, zum Beispiel Word oder LibreOffice Writer.</li>
+        <li><strong>Tabellenkalkulation:</strong> Programm für Zahlen und Tabellen, zum Beispiel Excel oder LibreOffice Calc.</li>
+        <li><strong>Formatierung:</strong> Gestaltung eines Textes, zum Beispiel Schriftart, Fettdruck oder Ausrichtung.</li>
+      </ul>
+      <h4>Weitere IT-Begriffe</h4>
+      <ul>
+        <li><strong>32-Bit und 64-Bit:</strong> Bauart von Windows und Programmen. Auf modernen PCs ist 64-Bit üblich.</li>
+        <li><strong>Systemanforderungen:</strong> Mindestwerte an Hardware und Windows, die ein Programm braucht.</li>
+        <li><strong>Kompatibel:</strong> Ein Programm passt zu deinem System, zum Beispiel zu deiner Windows-Version.</li>
+        <li><strong>Abo (Abonnement):</strong> Regelmäßige Zahlung für die Nutzung eines Programms oder Dienstes.</li>
+        <li><strong>Datenschutz:</strong> Schutz persönlicher Daten vor unerwünschter Nutzung.</li>
+      </ul>
+    </details>
+  </section>
+
+  <div class="box">
+    <h3>Hinweise</h3>
+    <p class="note" style="margin:0">Die winget-IDs wurden gegen den offiziellen winget-Katalog geprüft. Ausnahmen: WhatsApp (Microsoft Store) ist nicht geprüft; RustDesk und VMware Workstation Pro sind nicht im winget-Katalog. Versionsnummern und Direktlinks stammen aus den winget-Manifesten vom 2026-12-22 und können veraltet sein. Bei Programmen ohne winget-Eintrag steht ein Suchlink statt eines Direktlinks.</p>
+  </div>
+</main>
+
+<footer>Stand 2026-12-22</footer>
+
+<div class="bar">
+  <div class="bar-in">
+    <div class="count" id="count"></div>
+    <button class="btn" data-mode="ps">Skript (.ps1)</button>
+    <button class="btn" data-mode="winget">winget-Befehle</button>
+    <button class="btn" data-mode="links">Direktlinks</button>
+    <button class="btn" data-mode="io">Liste sichern / laden</button>
+  </div>
+</div>
+
+<div class="panel" id="panel">
+  <div class="tabs" id="ptabs"></div>
+  <textarea id="out" readonly></textarea>
+  <div class="row">
+    <button class="btn p" id="copy">Kopieren</button>
+    <button class="btn" id="apply" style="display:none">Übernehmen</button>
+    <span class="note" id="hint"></span>
+  </div>
+</div>
+
+<script>
+const DATA = {"items": [{"n": "Google Chrome", "c": "Browser", "id": "Google.Chrome", "src": "winget", "v": "159.0.8154.113", "u": "https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise.msi", "d": "Weitverbreiteter Webbrowser von Google"}, {"n": "Opera GX", "c": "Browser", "id": "Opera.OperaGX", "src": "winget", "v": "142.0.6098.52", "u": "https://get.geo.opera.com/pub/opera_gx/142.0.6098.52/win/Opera_GX_142.0.6098.52_Setup.exe", "d": "Gaming-Browser mit RAM-/CPU-Begrenzung & Seitenleiste"}, {"n": "Brave", "c": "Browser", "id": "Brave.Brave", "src": "winget", "v": "159.1.101.67", "u": "https://github.com/brave/brave-browser/releases/download/v1.101.67/BraveBrowserStandaloneSilentSetup32.exe", "d": "Datenschutz-Browser mit Werbe- und Tracker-Blocker"}, {"n": "Tor Browser", "c": "Browser", "id": "TorProject.TorBrowser", "src": "winget", "v": "16.0.3", "u": "https://archive.torproject.org/tor-package-archive/torbrowser/16.0.3/tor-browser-windows-i686-portable-16.0.3.exe", "d": "Anonymer Browser über das Tor-Netzwerk"}, {"n": "Firefox", "c": "Browser", "id": "Mozilla.Firefox", "src": "winget", "v": "162.0.2", "u": "https://download-installer.cdn.mozilla.net/pub/firefox/releases/162.0.2/win32/en-US/Firefox%20Setup%20162.0.2.exe", "d": "Open-Source-Browser mit starkem Datenschutz-Fokus"}, {"n": "Vivaldi", "c": "Browser", "id": "Vivaldi.Vivaldi", "src": "winget", "v": "8.3.4191.64", "u": "https://downloads.vivaldi.com/stable/Vivaldi.8.3.4191.64.exe", "d": "Anpassbarer Browser für Power-User"}, {"n": "LibreWolf", "c": "Browser", "id": "LibreWolf.LibreWolf", "src": "winget", "v": "162.0.1-1", "u": "https://dl.librewolf.net/librewolf/162.0.1-1/librewolf-162.0.1-1-windows-x86_64-setup.exe", "d": "Gehärtete Firefox-Variante ohne Telemetrie"}, {"n": "Bambu Studio", "c": "3D-Druck", "id": "Bambulab.Bambustudio", "src": "winget", "v": "02.09.02.65", "u": "https://github.com/bambulab/BambuStudio/releases/download/v02.09.02.65/Bambu_Studio_v02.09.02.65-20261207204539.exe", "d": "Slicer für Bambu-Lab-Drucker"}, {"n": "FreeCAD", "c": "3D-Druck", "id": "FreeCAD.FreeCAD", "src": "winget", "v": "26.3", "u": "https://github.com/FreeCAD/FreeCAD/releases/download/26.3/FreeCAD_26.3-Windows-x86_64-installer.exe", "d": "Kostenloses parametrisches 3D-CAD"}, {"n": "OrcaSlicer", "c": "3D-Druck", "id": "SoftFever.OrcaSlicer", "src": "winget", "v": "2.5.4", "u": "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.4/OrcaSlicer_Windows_Installer_V2.5.4_x64.exe", "d": "Slicer mit feinen Kalibrierungsoptionen"}, {"n": "MeshLab", "c": "3D-Druck", "id": "", "src": "", "v": "", "u": "", "d": "Bearbeiten, Reparieren & Vereinfachen von 3D-Modellen"}, {"n": "OpenSCAD", "c": "3D-Druck", "id": "OpenSCAD.OpenSCAD", "src": "winget", "v": "2021.01", "u": "https://files.openscad.org/OpenSCAD-2021.01-x86-64-Installer.exe", "d": "3D-Modelle per Code erstellen"}, {"n": "Steam", "c": "Games-Launcher", "id": "Valve.Steam", "src": "winget", "v": "2.10.91.91", "u": "https://cdn.akamai.steamstatic.com/client/installer/SteamSetup.exe", "d": "Größte PC-Spieleplattform"}, {"n": "Ubisoft Connect", "c": "Games-Launcher", "id": "Ubisoft.Connect", "src": "winget", "v": "175.4.0.13459", "u": "https://static3.cdn.ubi.com/orbit/launcher_installer/UbisoftConnectInstaller.exe", "d": "Launcher & Store von Ubisoft"}, {"n": "Epic Games Launcher", "c": "Games-Launcher", "id": "EpicGames.EpicGamesLauncher", "src": "winget", "v": "1.3.210.0", "u": "https://epicgames-download1.akamaized.net/Builds/UnrealEngineLauncher/Installers/Windows/EpicInstaller-20.3.3.msi?launcherfilename=EpicInstaller-20.3.3.msi", "d": "Launcher mit regelmäßigen Gratis-Spielen"}, {"n": "EA App", "c": "Games-Launcher", "id": "ElectronicArts.EADesktop", "src": "winget", "v": "13.847.2.6362", "u": "https://origin-a.akamaihd.net/EA-Desktop-Client-Download/installer-releases/EAappInstaller-13.847.2.6362-17256488.exe", "d": "Launcher & Store von Electronic Arts"}, {"n": "GOG Galaxy", "c": "Games-Launcher", "id": "GOG.Galaxy", "src": "winget", "v": "2.1.10.56", "u": "https://content-system.gog.com/open_link/download?path=/open/galaxy/client/setup_galaxy_2.1.10.56.exe", "d": "DRM-freie Spiele & Bündelung anderer Launcher"}, {"n": "WhatsApp", "c": "Nachrichten", "id": "9NKSQGP7F2NH", "src": "msstore", "v": "", "u": "", "d": "Messenger für Chats & Anrufe"}, {"n": "Discord", "c": "Nachrichten", "id": "Discord.Discord", "src": "winget", "v": "1.0.9275", "u": "https://stable.dl2.discordapp.net/distro/app/stable/win/x64/1.0.9275/DiscordSetup.exe", "d": "Sprach-, Video- und Text-Chat"}, {"n": "Signal", "c": "Nachrichten", "id": "OpenWhisperSystems.Signal", "src": "winget", "v": "8.39.3", "u": "https://updates.signal.org/desktop/signal-desktop-win-8.39.3.exe", "d": "Besonders sicherer, quelloffener Messenger"}, {"n": "Telegram", "c": "Nachrichten", "id": "Telegram.TelegramDesktop", "src": "winget", "v": "7.5.3", "u": "https://github.com/telegramdesktop/tdesktop/releases/download/v7.5.3/td-setup-win-x64-7.5.3.exe", "d": "Messenger mit Fokus auf Bots & Kanäle"}, {"n": "Ferdium", "c": "Nachrichten", "id": "Ferdium.Ferdium", "src": "winget", "v": "7.2.3", "u": "https://github.com/ferdium/ferdium-app/releases/download/v7.2.3/Ferdium-win-AutoSetup-7.2.3-ia32.exe", "d": "Bündelt viele Messenger & Web-Apps in einem Fenster"}, {"n": "PDF24", "c": "Dokumente", "id": "geeksoftwareGmbH.PDF24Creator", "src": "winget", "v": "11.36.1", "u": "https://download.pdf24.org/pdf24-creator-11.36.1-x64.msi", "d": "Toolbox zum Erstellen & Bearbeiten von PDFs"}, {"n": "Apache OpenOffice", "c": "Dokumente", "id": "Apache.OpenOffice", "src": "winget", "v": "4.117.9818", "u": "https://downloads.apache.org/openoffice/4.1.17/binaries/en-US/Apache_OpenOffice_4.1.17_Win_x86_install_en-US.exe", "d": "Klassische Open-Source-Office-Suite"}, {"n": "LibreOffice", "c": "Dokumente", "id": "TheDocumentFoundation.LibreOffice", "src": "winget", "v": "26.8.3.1", "u": "https://download.documentfoundation.org/libreoffice/stable/26.8.3/win/x86/LibreOffice_26.8.3_Win_x86.msi", "d": "Aktiv entwickelte Open-Source-Office-Suite"}, {"n": "draw.io", "c": "Dokumente", "id": "JGraph.Draw", "src": "winget", "v": "33.0.6", "u": "https://github.com/jgraph/drawio-desktop/releases/download/v33.0.6/draw.io-33.0.6-windows-installer.exe", "d": "Diagramme, Ablauf- & Netzpläne"}, {"n": "Okular", "c": "Dokumente", "id": "KDE.Okular", "src": "winget", "v": "26.12.0", "u": "https://cdn.kde.org/ci-builds/graphics/okular/release-26.12/windows/okular-release_26.12-8376-windows-cl-msvc2026-x86_64.exe", "d": "Viewer für PDFs, EPUBs & Markdown mit Kommentaren"}, {"n": "Anki", "c": "Dokumente", "id": "Anki.Anki", "src": "winget", "v": "26.11", "u": "https://github.com/ankitects/anki/releases/download/26.11/anki-26.11-win-x64.msi", "d": "Karteikarten-App mit intelligentem Lernrhythmus"}, {"n": "File Converter", "c": "Dokumente", "id": "AdrienAllard.FileConverter", "src": "winget", "v": "2.2", "u": "https://github.com/Tichau/FileConverter/releases/download/v2.2/FileConverter-2.2-x64-setup.msi", "d": "Konvertiert Bilder, Audio, Video & Dokumente per Rechtsklick"}, {"n": "Spotify", "c": "Musik & Audio", "id": "Spotify.Spotify", "src": "winget", "v": "1.3.14.3042.gfdd7fef95d9f", "u": "https://download.scdn.co/SpotifyFullSetupX64.exe", "d": "Musik-Streaming"}, {"n": "Feishin", "c": "Musik & Audio", "id": "jeffvli.Feishin", "src": "winget", "v": "1.17.0", "u": "https://github.com/jeffvli/feishin/releases/download/v1.17.0/Feishin-1.17.0-win-x64.exe", "d": "Desktop-Client für selbst gehostete Musikserver"}, {"n": "Audacity", "c": "Musik & Audio", "id": "Audacity.Audacity", "src": "winget", "v": "4.0.2.263060742", "u": "https://github.com/audacity/audacity/releases/download/Audacity-4.0.2/audacity-win-4.0.2-x86_64.msi", "d": "Audio schneiden, aufnehmen & bearbeiten"}, {"n": "Mp3tag", "c": "Musik & Audio", "id": "FlorianHeidenreich.Mp3tag", "src": "winget", "v": "3.37.2", "u": "https://download.mp3tag.de/mp3tag-v3.37.2-setup.exe", "d": "Musik-Tags & Cover bearbeiten"}, {"n": "AudioRanger", "c": "Musik & Audio", "id": "", "src": "", "v": "", "u": "", "d": "Musik automatisch taggen & sortieren"}, {"n": "Exact Audio Copy", "c": "Musik & Audio", "id": "", "src": "", "v": "", "u": "", "d": "Audio-CDs verlustfrei auslesen"}, {"n": "VLC", "c": "Musik & Audio", "id": "VideoLAN.VLC", "src": "winget", "v": "3.0.24", "u": "https://download.videolan.org/pub/videolan/vlc/3.0.24/win32/vlc-3.0.24-win32.exe", "d": "Media-Player für Audio & Video"}, {"n": "FFmpeg", "c": "Musik & Audio", "id": "Gyan.FFmpeg", "src": "winget", "v": "9.1", "u": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip", "d": "Kommandozeilen-Konverter für Audio & Video"}, {"n": "MediaInfo", "c": "Musik & Audio", "id": "MediaArea.MediaInfo", "src": "winget", "v": "26.12", "u": "https://mediaarea.net/download/binary/mediainfo/26.12/MediaInfo_CLI_26.12_Windows_i386.zip", "d": "Technische Dateidetails auslesen"}, {"n": "digiKam", "c": "Bilder & Grafik", "id": "KDE.digiKam", "src": "winget", "v": "9.2.0", "u": "https://download.kde.org/stable/digikam/9.2.0/digiKam-9.2.0-Qt6-Win64.exe", "d": "Fotoverwaltung, Verschlagwortung & Duplikatsuche"}, {"n": "GIMP", "c": "Bilder & Grafik", "id": "GIMP.GIMP", "src": "winget", "v": "3.2.6", "u": "https://download.gimp.org/gimp/v3.2/windows/gimp-3.2.6-setup.exe", "d": "Umfangreiche Bildbearbeitung"}, {"n": "darktable", "c": "Bilder & Grafik", "id": "darktable.darktable", "src": "winget", "v": "5.8.0", "u": "https://github.com/darktable-org/darktable/releases/download/release-5.8.0/darktable-5.8.0-win64.exe", "d": "RAW-Fotoentwicklung & -verwaltung"}, {"n": "IrfanView", "c": "Bilder & Grafik", "id": "IrfanSkiljan.IrfanView", "src": "winget", "v": "4.76", "u": "https://download.fileforum.com/download/967963863-1/iview476_setup.exe", "d": "Schneller Bildbetrachter & Batch-Bearbeitung"}, {"n": "XnView MP", "c": "Bilder & Grafik", "id": "XnSoft.XnViewMP", "src": "winget", "v": "1.12.4.0", "u": "https://download.xnview.com/old_versions/XnView_MP/XnView_MP-1.12.4-win-x64.exe", "d": "Bildbetrachter & -verwaltung"}, {"n": "Inkscape", "c": "Bilder & Grafik", "id": "Inkscape.Inkscape", "src": "winget", "v": "1.4.4", "u": "https://media.inkscape.org/dl/resources/file/inkscape-1.4.4_2026-05-05_dcaf3e7-x64.signed_xMx7DJV.msi", "d": "Vektorgrafiken erstellen & bearbeiten"}, {"n": "Blender", "c": "Bilder & Grafik", "id": "BlenderFoundation.Blender", "src": "winget", "v": "5.3.1", "u": "https://download.blender.org/release/Blender5.3/blender-5.3.1-windows-x64.msi", "d": "3D-Grafik, Modeling & Rendering"}, {"n": "ScreenToGif", "c": "Bilder & Grafik", "id": "NickeManarin.ScreenToGif", "src": "winget", "v": "2.43.2", "u": "https://github.com/NickeManarin/ScreenToGif/releases/download/2.43.2/ScreenToGif.2.43.2.Setup.x86.msi", "d": "Bildschirmbereich als GIF aufnehmen"}, {"n": "HandBrake", "c": "Video & Bildschirmaufnahme", "id": "HandBrake.HandBrake", "src": "winget", "v": "1.12.0", "u": "https://github.com/HandBrake/HandBrake/releases/download/1.12.0/HandBrake-1.12.0-x86_64-Win_GUI.exe", "d": "Videos umwandeln & komprimieren"}, {"n": "OBS Studio", "c": "Video & Bildschirmaufnahme", "id": "OBSProject.OBSStudio", "src": "winget", "v": "33.0.3", "u": "https://github.com/obsproject/obs-studio/releases/download/33.0.3/OBS-Studio-33.0.3-Windows-x64-Installer.exe", "d": "Bildschirmaufnahme & Livestreaming"}, {"n": "DaVinci Resolve", "c": "Video & Bildschirmaufnahme", "id": "", "src": "", "v": "", "u": "", "d": "Professioneller Videoschnitt & Color Grading"}, {"n": "LosslessCut", "c": "Video & Bildschirmaufnahme", "id": "ch.LosslessCut", "src": "winget", "v": "3.70.2", "u": "https://github.com/chrishuan9/LosslessCut-winget-rls/releases/download/losslesscut-v3.70.2/losslesscut-v3.70.2.zip", "d": "Videos verlustfrei schneiden & trimmen"}, {"n": "MKVToolNix", "c": "Video & Bildschirmaufnahme", "id": "MoritzBunkus.MKVToolNix", "src": "winget", "v": "103.0.0", "u": "https://mkvtoolnix.download/windows/releases/103.0/mkvtoolnix-32-bit-103.0-setup.exe", "d": "MKV-Videos bearbeiten (Tonspuren, Untertitel)"}, {"n": "Ashampoo Burning Studio 2027", "c": "Brennen, ISO & Medien", "id": "", "src": "", "v": "", "u": "", "d": "Brennsoftware für CD, DVD & Blu-ray"}, {"n": "ImgBurn", "c": "Brennen, ISO & Medien", "id": "", "src": "", "v": "", "u": "", "d": "Leichtgewichtiges Tool zum Erstellen & Brennen von ISOs"}, {"n": "AnyBurn", "c": "Brennen, ISO & Medien", "id": "", "src": "", "v": "", "u": "", "d": "Kompaktes Brenn-, Rip- & ISO-Programm"}, {"n": "AllDup", "c": "Brennen, ISO & Medien", "id": "", "src": "", "v": "", "u": "", "d": "Findet & entfernt doppelte Dateien"}, {"n": "Dropbox", "c": "Online-Speicher & Sync", "id": "Dropbox.Dropbox", "src": "winget", "v": "281.4.5455", "u": "https://edge.dropboxstatic.com/dbx-releng/client/omaha4/Dropbox%20281.4.5455%20Offline%20Installer.x86.exe", "d": "Cloud-Speicher & Dateisynchronisation"}, {"n": "Google Drive für Desktop", "c": "Online-Speicher & Sync", "id": "Google.GoogleDrive", "src": "winget", "v": "135.0.1.0", "u": "https://dl.google.com/release2/drive-file-stream/bux2j6g5tb7fdgx6itffyjpjey_135.0.1.0/setup.exe", "d": "Bindet Google Drive im Explorer ein"}, {"n": "OneDrive", "c": "Online-Speicher & Sync", "id": "Microsoft.OneDrive", "src": "winget", "v": "26.218.1108.0006", "u": "https://oneclient.sfx.ms/Win/Installers/26.218.1108.0006/OneDriveSetup.exe", "d": "Cloud-Speicher von Microsoft"}, {"n": "Syncthing", "c": "Online-Speicher & Sync", "id": "Syncthing.Syncthing", "src": "winget", "v": "2.2.0", "u": "https://github.com/syncthing/syncthing/releases/download/v2.2.0/syncthing-windows-386-v2.2.0.zip", "d": "Ordner-Synchronisation ohne Cloud"}, {"n": "Notepad++", "c": "Entwicklung & Terminal", "id": "Notepad++.Notepad++", "src": "winget", "v": "8.9.9.1", "u": "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.Installer.x64.exe", "d": "Text- & Code-Editor mit Syntax-Highlighting"}, {"n": "GitHub Desktop", "c": "Entwicklung & Terminal", "id": "GitHub.GitHubDesktop", "src": "winget", "v": "4.0.1", "u": "https://desktop.githubusercontent.com/releases/4.0.1-53be01da/GitHubDesktopSetup-x64.exe", "d": "Grafische Oberfläche für Git & GitHub"}, {"n": "Python 3", "c": "Entwicklung & Terminal", "id": "Python.Python.3.13", "src": "winget", "v": "3.13.17", "u": "https://www.python.org/ftp/python/3.13.17/python-3.13.17.exe", "d": "Programmiersprache & Laufzeitumgebung"}, {"n": "PowerShell 7", "c": "Entwicklung & Terminal", "id": "Microsoft.PowerShell", "src": "winget", "v": "7.7.1.0", "u": "https://download.microsoft.com/download/a6b99c0d-6a1d-446b-8e1c-ff59228c5965/PowerShell-7.7.1.msixbundle", "d": "Moderne, plattformübergreifende PowerShell"}, {"n": "Windows Terminal", "c": "Entwicklung & Terminal", "id": "Microsoft.WindowsTerminal", "src": "winget", "v": "1.25.3521.0", "u": "https://github.com/microsoft/terminal/releases/download/v1.25.3521.0/Microsoft.WindowsTerminal_1.25.3521.0_8wekyb3d8bbwe.msixbundle", "d": "Terminal-App mit Tabs"}, {"n": "Oh My Posh", "c": "Entwicklung & Terminal", "id": "JanDeDobbeleer.OhMyPosh", "src": "winget", "v": "33.4.2", "u": "https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v33.4.2/install-x64.msix", "d": "Anpassbares Terminal-Theme mit Git-Anzeige"}, {"n": "Starship", "c": "Entwicklung & Terminal", "id": "Starship.Starship", "src": "winget", "v": "1.28.1", "u": "https://github.com/starship/starship/releases/download/v1.28.1/starship-i686-pc-windows-msvc.msi", "d": "Schneller, minimaler Prompt"}, {"n": "DBeaver", "c": "Entwicklung & Terminal", "id": "DBeaver.DBeaver", "src": "winget", "v": "Ultimate", "u": "", "d": "Universelles Datenbank-Tool"}, {"n": "Fiddler", "c": "Entwicklung & Terminal", "id": "Telerik.Fiddler.Classic", "src": "winget", "v": "6.0.20262.10021", "u": "https://downloads.getfiddler.com/fiddler-classic/FiddlerSetup.6.0.20262.10021-latest.exe", "d": "HTTP/HTTPS-Proxy zum Debuggen"}, {"n": "WinMerge", "c": "Entwicklung & Terminal", "id": "WinMerge.WinMerge", "src": "winget", "v": "2.16.60.2", "u": "https://github.com/WinMerge/winmerge/releases/download/v2.16.60.2/WinMerge-2.16.60.2-Setup.exe", "d": "Vergleicht Textdateien & Ordner"}, {"n": "AutoHotkey", "c": "Entwicklung & Terminal", "id": "AutoHotkey.AutoHotkey", "src": "winget", "v": "2.0.35", "u": "https://github.com/AutoHotkey/AutoHotkey/releases/download/v2.0.35/AutoHotkey_2.0.35_setup.exe", "d": "Tastenkürzel, Textbausteine & Automatisierung"}, {"n": "Wireshark", "c": "Netzwerk & Analyse", "id": "WiresharkFoundation.Wireshark", "src": "winget", "v": "5.0.1", "u": "https://2.na.dl.wireshark.org/win64/all-versions/Wireshark-5.0.1-x64.exe", "d": "Netzwerkanalyse & Paketmitschnitt"}, {"n": "Angry IP Scanner", "c": "Netzwerk & Analyse", "id": "angryziber.AngryIPScanner", "src": "winget", "v": "3.12.2", "u": "https://github.com/angryip/ipscan/releases/download/3.12.2/ipscan-3.12.2-setup.exe", "d": "Schneller IP- und Port-Scanner"}, {"n": "Nmap", "c": "Netzwerk & Analyse", "id": "Insecure.Nmap", "src": "winget", "v": "7.80", "u": "https://nmap.org/dist/nmap-7.80-setup.exe", "d": "Scanner für Ports, Dienste & Firewalls"}, {"n": "WinMTR", "c": "Netzwerk & Analyse", "id": "", "src": "", "v": "", "u": "", "d": "Kombiniert Ping & Traceroute"}, {"n": "WireGuard", "c": "Netzwerk & Analyse", "id": "WireGuard.WireGuard", "src": "winget", "v": "1.1.1", "u": "https://download.wireguard.com/windows-client/wireguard-x86-1.1.1.msi", "d": "Schnelles, modernes VPN"}, {"n": "NetSetMan", "c": "Netzwerk & Analyse", "id": "", "src": "", "v": "", "u": "", "d": "Speichert IP-/DNS-Profile zum Netzwerkwechsel"}, {"n": "Fing", "c": "Netzwerk & Analyse", "id": "Fing.Fing", "src": "winget", "v": "4.0.4", "u": "https://get.fing.com/fing-desktop-releases/win/Fing-4.0.4.exe", "d": "Netzwerk-Scanner mit Geräteerkennung"}, {"n": "iperf3", "c": "Netzwerk & Analyse", "id": "", "src": "", "v": "", "u": "", "d": "Misst die echte Netzwerkgeschwindigkeit"}, {"n": "TCPView", "c": "Netzwerk & Analyse", "id": "Microsoft.Sysinternals.TCPView", "src": "winget", "v": "4.19", "u": "https://download.sysinternals.com/files/TCPView.zip", "d": "Zeigt offene TCP/UDP-Verbindungen"}, {"n": "Cisco Packet Tracer", "c": "Netzwerk & Analyse", "id": "", "src": "", "v": "", "u": "", "d": "Netzwerk-Simulation (Cisco-Konto nötig)"}, {"n": "NetBox", "c": "Netzwerk & Analyse", "id": "", "src": "", "v": "", "u": "", "d": "Dokumentation für IP-Adressen, Racks & Patchpanel"}, {"n": "WinSCP", "c": "Fernwartung & SSH", "id": "WinSCP.WinSCP", "src": "winget", "v": "6.7.2", "u": "https://sourceforge.net/projects/winscp/files/WinSCP/6.7.2/WinSCP-6.7.2-Setup.exe/download", "d": "SFTP-, SCP- & FTP-Client"}, {"n": "PuTTY", "c": "Fernwartung & SSH", "id": "PuTTY.PuTTY", "src": "winget", "v": "0.85.0.0", "u": "https://the.earth.li/~sgtatham/putty/0.85/w32/putty-0.85-installer.msi", "d": "Klassischer SSH-, Telnet- & Serial-Client"}, {"n": "MobaXterm", "c": "Fernwartung & SSH", "id": "Mobatek.MobaXterm", "src": "winget", "v": "26.7.0.5580", "u": "https://download.mobatek.net/2672026112783353/MobaXterm_Installer_v26.7.zip", "d": "All-in-One-Client für SSH, SFTP, RDP & VNC"}, {"n": "mRemoteNG", "c": "Fernwartung & SSH", "id": "mRemoteNG.mRemoteNG", "src": "winget", "v": "1.76.20.24615", "u": "https://github.com/mRemoteNG/mRemoteNG/releases/download/v1.76.20/mRemoteNG-Installer-1.76.20.24615.msi", "d": "Tab-Manager für viele RDP-, SSH- & VNC-Sitzungen"}, {"n": "TeamViewer", "c": "Fernwartung & SSH", "id": "TeamViewer.TeamViewer", "src": "winget", "v": "15.85.3", "u": "https://download.teamviewer.com/download/version_15x/update/Update_msi_15.85.3.zip", "d": "Fernwartung & Bildschirmfreigabe"}, {"n": "RustDesk", "c": "Fernwartung & SSH", "id": "", "src": "", "v": "", "u": "", "d": "Open-Source-Fernwartung (nicht im winget-Katalog)"}, {"n": "Parsec", "c": "Fernwartung & SSH", "id": "Parsec.Parsec", "src": "winget", "v": "150.104.1.0", "u": "https://builds.parsec.app/package/parsec-windows.exe", "d": "Fernzugriff mit extrem niedriger Latenz"}, {"n": "Terminus", "c": "Fernwartung & SSH", "id": "", "src": "", "v": "", "u": "", "d": "Moderne Terminal- & SSH-Anwendung"}, {"n": "Oracle VirtualBox", "c": "Virtualisierung & Container", "id": "Oracle.VirtualBox", "src": "winget", "v": "7.2.24", "u": "https://download.virtualbox.org/virtualbox/7.2.24/VirtualBox-7.2.24-175303-Win.exe", "d": "Kostenlose Software für virtuelle Maschinen"}, {"n": "VMware Workstation Pro", "c": "Virtualisierung & Container", "id": "", "src": "", "v": "", "u": "", "d": "Leistungsstarke Virtualisierung (nicht im winget-Katalog)"}, {"n": "Docker Desktop", "c": "Virtualisierung & Container", "id": "Docker.DockerDesktop", "src": "winget", "v": "4.103.0", "u": "https://desktop.docker.com/win/main/amd64/249122/Docker%20Desktop%20Installer.exe", "d": "Lokale Entwicklung mit Docker-Containern"}, {"n": "Claude", "c": "KI & Assistenten", "id": "Anthropic.Claude", "src": "winget", "v": "19.39161.4", "u": "https://downloads.claude.ai/releases/win32/x64/19.39161.4/Claude-bdcc341237f0c18e7a65968e2f60a781969860d6.msix", "d": "KI-Assistent von Anthropic"}, {"n": "ChatGPT", "c": "KI & Assistenten", "id": "OpenAI.ChatGPT", "src": "winget", "v": "26.1215.2850.0", "u": "https://persistent.oaistatic.com/codex-app-prod/releases/26.1215.2850.0/ChatGPT-x64.msix", "d": "KI-Assistent von OpenAI"}, {"n": "Perplexity", "c": "KI & Assistenten", "id": "", "src": "", "v": "", "u": "", "d": "KI-Suchmaschine mit Quellenangaben"}, {"n": "Ollama", "c": "KI & Assistenten", "id": "Ollama.Ollama", "src": "winget", "v": "0.40.25", "u": "https://github.com/ollama/ollama/releases/download/v0.40.25/OllamaSetup.exe", "d": "Lokale KI-Modelle offline auf dem eigenen PC"}, {"n": "Open WebUI", "c": "KI & Assistenten", "id": "", "src": "", "v": "", "u": "", "d": "Weboberfläche für lokale Ollama-Modelle"}, {"n": "Recuva", "c": "Datenrettung", "id": "Piriform.Recuva", "src": "winget", "v": "1.55.0.133", "u": "https://download.ccleaner.com/rcsetup155.exe", "d": "Wiederherstellung gelöschter Dateien"}, {"n": "TestDisk", "c": "Datenrettung", "id": "CGSecurity.TestDisk", "src": "winget", "v": "7.3", "u": "https://www.cgsecurity.org/testdisk-7.3-WIP.win64.zip", "d": "Repariert Partitionstabellen & Bootsektoren"}, {"n": "PhotoRec", "c": "Datenrettung", "id": "", "src": "", "v": "", "u": "", "d": "Stellt gelöschte Fotos & Dateien her (in TestDisk enthalten)"}, {"n": "Everything", "c": "System-Tools & Dateien", "id": "voidtools.Everything", "src": "winget", "v": "1.4.1.1032", "u": "https://www.voidtools.com/Everything-1.4.1.1032.x64.msi", "d": "Findet Dateien auf NTFS-Laufwerken in Echtzeit"}, {"n": "WizFile", "c": "System-Tools & Dateien", "id": "AntibodySoftware.WizFile", "src": "winget", "v": "3.15", "u": "https://antibody-software.com/files/wizfile_3_15_setup.exe", "d": "Ultraschnelle Dateisuche über die NTFS-Tabelle"}, {"n": "WizTree", "c": "System-Tools & Dateien", "id": "AntibodySoftware.WizTree", "src": "winget", "v": "4.35", "u": "https://diskanalyzer.com/files/wiztree_4_35_setup.exe", "d": "Zeigt, welche Ordner am meisten Speicher belegen"}, {"n": "Total Commander", "c": "System-Tools & Dateien", "id": "Ghisler.TotalCommander", "src": "winget", "v": "11.58.1", "u": "https://totalcommander.ch/115801/tcmd115801x32.exe", "d": "Klassischer Zwei-Fenster-Dateimanager"}, {"n": "FastCopy", "c": "System-Tools & Dateien", "id": "", "src": "", "v": "", "u": "", "d": "Schnelles Kopieren großer Datenmengen"}, {"n": "TeraCopy", "c": "System-Tools & Dateien", "id": "CodeSector.TeraCopy", "src": "winget", "v": "4.0.5", "u": "https://codesector.com/files/teracopy4.0.5.exe", "d": "Verbessert das Windows-Kopieren"}, {"n": "LocalSend", "c": "System-Tools & Dateien", "id": "LocalSend.LocalSend", "src": "winget", "v": "1.19.1", "u": "https://github.com/localsend/localsend/releases/download/v1.19.1/LocalSend-1.19.1-windows-x86-64.exe", "d": "Lokaler Dateiaustausch im WLAN"}, {"n": "Ditto", "c": "System-Tools & Dateien", "id": "Ditto.Ditto", "src": "winget", "v": "3.25.113.0", "u": "https://github.com/sabrogden/Ditto/releases/download/3.25.113.0/DittoSetup_3_25_113_0.exe", "d": "Erweiterter Zwischenablage-Manager"}, {"n": "PowerToys", "c": "System-Tools & Dateien", "id": "Microsoft.PowerToys", "src": "winget", "v": "0.102.3290", "u": "https://github.com/microsoft/PowerToys/releases/download/v0.102.3290/PowerToysUserSetup-0.102.3290.0-x64.exe", "d": "Windows-Helfer von Microsoft"}, {"n": "Winaero Tweaker", "c": "System-Tools & Dateien", "id": "winaero.tweaker", "src": "winget", "v": "1.65.0.0", "u": "https://winaerotweaker.com/download/winaerotweaker.zip", "d": "Versteckte Windows-Einstellungen anpassen"}, {"n": "UniGetUI", "c": "System-Tools & Dateien", "id": "MartiCliment.UniGetUI", "src": "winget", "v": "Pre-Release", "u": "", "d": "Grafische Oberfläche für winget & Chocolatey"}, {"n": "Revo Uninstaller", "c": "System-Tools & Dateien", "id": "RevoUninstaller.RevoUninstaller", "src": "winget", "v": "2.7.5", "u": "https://revouninstaller.b-cdn.net/ruf275/revosetup.exe", "d": "Entfernt Programme inklusive Dateireste"}, {"n": "PasswortDepot 18", "c": "System-Tools & Dateien", "id": "", "src": "", "v": "", "u": "", "d": "Passwort-Manager für Zugangsdaten"}, {"n": "Malwarebytes Free", "c": "System-Tools & Dateien", "id": "Malwarebytes.Malwarebytes", "src": "winget", "v": "5.8.3.438", "u": "https://data-cdn.mbamupdates.com/web/mb5-setup-consumer/offline/mb5-setup-consumer-5.8.3.438-171.0.5841-1.0.118450.exe", "d": "Zuverlässiger Zweit-Scanner für Malware"}, {"n": "Snappy Driver Installer Origin", "c": "System-Tools & Dateien", "id": "", "src": "", "v": "", "u": "", "d": "Findet & installiert fehlende Treiber"}, {"n": "Sysinternals Suite", "c": "System-Tools & Dateien", "id": "Microsoft.Sysinternals.Suite", "src": "winget", "v": "2026-10-15", "u": "https://download.sysinternals.com/files/SysinternalsSuite.zip", "d": "Admin- & Diagnose-Sammlung für Windows"}, {"n": "Process Explorer", "c": "System-Tools & Dateien", "id": "Microsoft.Sysinternals.ProcessExplorer", "src": "winget", "v": "17.21", "u": "https://download.sysinternals.com/files/ProcessExplorer.zip", "d": "Erweiterter Task-Manager"}, {"n": "NirSoft-Tools", "c": "System-Tools & Dateien", "id": "", "src": "", "v": "", "u": "", "d": "Winzige, portable Windows-Helfer"}, {"n": "WinRAR", "c": "System-Tools & Dateien", "id": "RARLab.WinRAR", "src": "winget", "v": "7.30.0", "u": "https://www.rarlab.com/rar/winrar-x64-730.exe", "d": "Pack- & Entpackprogramm"}, {"n": "7-Zip", "c": "System-Tools & Dateien", "id": "7zip.7zip", "src": "winget", "v": "26.06", "u": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606.exe", "d": "Pack- & Entpackprogramm"}, {"n": "CrystalDiskInfo", "c": "Hardware, Diagnose & Backup", "id": "CrystalDewWorld.CrystalDiskInfo", "src": "winget", "v": "9.9.5", "u": "https://sourceforge.net/projects/crystaldiskinfo/files/9.9.5/CrystalDiskInfo9_9_5.exe/download", "d": "SMART-Werte & Zustand von Festplatten/SSDs"}, {"n": "CrystalDiskMark", "c": "Hardware, Diagnose & Backup", "id": "CrystalDewWorld.CrystalDiskMark", "src": "winget", "v": "9.0.3", "u": "https://sourceforge.net/projects/crystaldiskmark/files/9.0.3/CrystalDiskMark9_0_3.exe", "d": "Benchmark für Lese-/Schreibgeschwindigkeit"}, {"n": "HWiNFO", "c": "Hardware, Diagnose & Backup", "id": "REALiX.HWiNFO", "src": "winget", "v": "8.60", "u": "https://www.sac.sk/download/utildiag/hwi_860x.exe", "d": "Hardware-Infos, Temperaturen & Spannungen"}, {"n": "CPU-Z", "c": "Hardware, Diagnose & Backup", "id": "CPUID.CPU-Z", "src": "winget", "v": "3.02.1", "u": "https://download.cpuid.com/cpu-z/cpu-z_3.02.1-en.exe", "d": "Infos zu Prozessor, Mainboard & RAM"}, {"n": "GPU-Z", "c": "Hardware, Diagnose & Backup", "id": "TechPowerUp.GPU-Z", "src": "winget", "v": "2.72.0", "u": "https://us1-dl.techpowerup.com/files/GPU-Z.2.72.0.exe", "d": "Infos & Sensordaten zur Grafikkarte"}, {"n": "Ashampoo Backup Pro 26", "c": "Hardware, Diagnose & Backup", "id": "", "src": "", "v": "", "u": "", "d": "Automatische Backups & System-Images"}, {"n": "Veeam Agent for Windows Free", "c": "Hardware, Diagnose & Backup", "id": "Veeam.VeeamAgent", "src": "winget", "v": "13.2.0.151", "u": "https://download2.veeam.com/VAW/v13/VeeamAgentWindows_13.2.0.151_wg.exe", "d": "Image-Backup für ganze Laufwerke/PCs"}, {"n": "Clonezilla", "c": "Hardware, Diagnose & Backup", "id": "", "src": "", "v": "", "u": "", "d": "Klont & sichert komplette Festplatten"}, {"n": "Rufus", "c": "Hardware, Diagnose & Backup", "id": "Rufus.Rufus", "src": "winget", "v": "4.16", "u": "https://github.com/pbatard/rufus/releases/download/v4.16/rufus-4.16_x86.exe", "d": "Erstellt bootbare USB-Sticks aus ISOs"}, {"n": "Ventoy", "c": "Hardware, Diagnose & Backup", "id": "Ventoy.Ventoy", "src": "winget", "v": "1.1.18", "u": "https://github.com/ventoy/Ventoy/releases/download/v1.1.18/ventoy-1.1.18-windows.zip", "d": "Boot-Stick für mehrere ISOs gleichzeitig"}, {"n": "BalenaEtcher", "c": "Hardware, Diagnose & Backup", "id": "Balena.Etcher", "src": "winget", "v": "2.1.12", "u": "https://github.com/balena-io/etcher/releases/download/v2.1.12/Etcher-2.1.12.Setup.exe", "d": "Schreibt Images sicher auf USB-Sticks oder SD-Karten"}, {"n": "SystemRescue", "c": "Hardware, Diagnose & Backup", "id": "", "src": "", "v": "", "u": "", "d": "Bootbares Linux-Notfallsystem"}], "ext": [{"n": "Video DownloadHelper", "id": "lmjnegcaeklhafolokijcfjliaokphfk", "d": "Videos von Webseiten herunterladen. Die Chrome-Version lädt keine YouTube-Videos.", "u": "https://chromewebstore.google.com/detail/lmjnegcaeklhafolokijcfjliaokphfk"}, {"n": "Keepa", "id": "neebplgakaahbhdphmkckjjcegoiijjo", "d": "Amazon-Preisverlauf und Preisalarm", "u": "https://chromewebstore.google.com/detail/neebplgakaahbhdphmkckjjcegoiijjo"}, {"n": "SponsorBlock für YouTube", "id": "mnjggcdmjocbbbhaepdhchncahnbgone", "d": "Überspringt Sponsorenwerbung und andere Abschnitte in YouTube-Videos", "u": "https://chromewebstore.google.com/detail/mnjggcdmjocbbbhaepdhchncahnbgone"}, {"n": "Pinterest Bulk Saver", "id": "fbcpdhgmapjfpoejjoboecgiaiabgalk", "d": "Bilder und Videos von Pinterest gesammelt speichern. Es gibt ähnliche Erweiterungen, achte auf den Namen.", "u": "https://chromewebstore.google.com/detail/fbcpdhgmapjfpoejjoboecgiaiabgalk"}, {"n": "Scrolling Screenshot & Bildschirmaufnahme", "id": "mfpiaehgjbbfednooihadalhehabhcjo", "d": "Scroll-Screenshots und Bildschirmaufnahme (Awesome Screenshot). Bitte prüfen, ob dies die gemeinte Erweiterung ist.", "u": "https://chromewebstore.google.com/detail/mfpiaehgjbbfednooihadalhehabhcjo"}, {"n": "Bitmoji", "id": "bfgdeiadkckfbkeigkoncpdieiiefpig", "d": "Bitmoji-Sticker überall einfügen. Ein Bitmoji-Konto ist nötig.", "u": "https://chromewebstore.google.com/detail/bfgdeiadkckfbkeigkoncpdieiiefpig"}, {"n": "The Camelizer", "id": "ghnomdcacenbmilgjigehppbamfndblo", "d": "Amazon-Preisverlauf von camelcamelcamel.com", "u": "https://chromewebstore.google.com/detail/ghnomdcacenbmilgjigehppbamfndblo"}], "cats": ["Browser", "3D-Druck", "Games-Launcher", "Nachrichten", "Dokumente", "Musik & Audio", "Bilder & Grafik", "Video & Bildschirmaufnahme", "Brennen, ISO & Medien", "Online-Speicher & Sync", "Entwicklung & Terminal", "Netzwerk & Analyse", "Fernwartung & SSH", "Virtualisierung & Container", "KI & Assistenten", "Datenrettung", "System-Tools & Dateien", "Hardware, Diagnose & Backup"]};
+const LS = 'tinyit_toolbox_v2';
+const EXTCAT = 'Browser-Erweiterungen';
+let custom = [];
+let sel = new Set();
+let activeCat = 'Alle';
+let q = '';
+let mode = null;
+
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(LS) || 'null');
+    if (s){ custom = s.c || []; sel = new Set(s.s || []); }
+  }catch(e){}
+}
+function save(){
+  try{ localStorage.setItem(LS, JSON.stringify({c: custom, s: [...sel]})); }catch(e){}
+}
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// Alle Einträge als einheitliche Liste
+function everything(){
+  const progs = DATA.items.map(x => ({...x, key: 'p:' + x.n, kind: 'prog'}));
+  const cust = custom.map(x => ({...x, key: 'c:' + x.n, kind: 'custom', c: x.c || 'Eigene'}));
+  const exts = DATA.ext.map(x => ({n: x.n, d: x.d, id: x.id, u: x.u, c: EXTCAT, key: 'e:' + x.id, kind: 'ext'}));
+  return [...exts, ...progs, ...cust];
+}
+function catOrder(){
+  const base = [EXTCAT, ...DATA.cats];
+  if (custom.length) base.push('Eigene');
+  return base;
+}
+function matches(x){
+  if (activeCat !== 'Alle' && x.c !== activeCat) return false;
+  if (!q) return true;
+  return (x.n + ' ' + (x.d || '') + ' ' + (x.id || '') + ' ' + x.c).toLowerCase().includes(q);
+}
+
+function render(){
+  const all = everything();
+  const vis = all.filter(matches);
+  // Chips
+  const counts = {};
+  all.forEach(x => counts[x.c] = (counts[x.c] || 0) + 1);
+  let ch = `<button class="chip ${activeCat==='Alle'?'on':''}" data-cat="Alle">Alle<span>${all.length}</span></button>`;
+  catOrder().forEach(c => { if (counts[c]) ch += `<button class="chip ${activeCat===c?'on':''}" data-cat="${esc(c)}">${esc(c)}<span>${counts[c]}</span></button>`; });
+  document.getElementById('chips').innerHTML = ch;
+
+  // Sections
+  let h = '';
+  catOrder().forEach(c => {
+    const list = vis.filter(x => x.c === c);
+    if (!list.length) return;
+    h += `<div class="sec"><h2>${esc(c)}</h2><small>${list.filter(x => sel.has(x.key)).length} von ${list.length} gewählt</small></div><div class="grid">`;
+    list.forEach(x => {
+      const on = sel.has(x.key);
+      let badge = '';
+      if (x.kind === 'ext') badge = `<span class="badge store">Erweiterung</span>`;
+      else if (x.id) badge = `<span class="badge">winget</span>`;
+      else badge = `<span class="badge link">Link</span>`;
+      const ver = x.v ? `<span class="ver">v${esc(x.v)}</span>` : '';
+      const extra = x.kind === 'ext' ? `<a class="ext" href="${esc(x.u)}" target="_blank" rel="noopener">Im Chrome Web Store öffnen ↗</a>` : '';
+      const del = x.kind === 'custom' ? `<button class="del" data-del="${esc(x.n)}" title="Entfernen">✕</button>` : '';
+      h += `<label class="card ${on?'on':''}">
+        <input type="checkbox" data-k="${esc(x.key)}" ${on?'checked':''}>
+        <div style="min-width:0">
+          <div class="t">${esc(x.n)}</div>
+          <div class="d">${esc(x.d || '')}</div>
+          <div class="meta">${badge}${ver}</div>
+          ${extra}
+        </div>${del}
+      </label>`;
+    });
+    h += `</div>`;
+  });
+  document.getElementById('list').innerHTML = h || '<p class="note">Keine Treffer.</p>';
+
+  // Counter
+  const chosen = all.filter(x => sel.has(x.key));
+  const wg = chosen.filter(x => x.kind !== 'ext' && x.id).length;
+  const ex = chosen.filter(x => x.kind === 'ext').length;
+  const lk = chosen.filter(x => x.kind !== 'ext' && !x.id).length;
+  document.getElementById('count').innerHTML = `${chosen.length} ausgewählt<small>${wg} winget · ${ex} Erweiterungen · ${lk} nur Link</small>`;
+  if (mode && mode !== 'io') updateOut();
+}
+
+// ---------- Ausgaben ----------
+function psq(s){ return "'" + String(s).replace(/'/g, "''") + "'"; }
+function chosenList(){ return everything().filter(x => sel.has(x.key)); }
+
+function buildPS(){
+  const c = chosenList();
+  const progs = c.filter(x => x.kind !== 'ext' && x.id);
+  const links = c.filter(x => x.kind !== 'ext' && !x.id);
+  const exts = c.filter(x => x.kind === 'ext');
+  const L = [];
+  L.push('# TinyIT Toolbox – Installationsskript (' + new Date().toISOString().slice(0,10) + ')');
+  L.push('# Start: PowerShell als Administrator, dann: .\\installieren.ps1');
+  L.push("$ErrorActionPreference = 'Continue'");
+  L.push('');
+  L.push('$pakete = @(');
+  L.push(progs.map(x => `  @{ n=${psq(x.n)}; id=${psq(x.id)}; src=${psq(x.src === 'msstore' ? 'msstore' : 'winget')} }`).join(',\n'));
+  L.push(')');
+  L.push('');
+  L.push('foreach ($p in $pakete) {');
+  L.push('  Write-Host ">> Installiere $($p.n)" -ForegroundColor Cyan');
+  L.push('  winget install --id $($p.id) -e --source $($p.src) --silent --accept-package-agreements --accept-source-agreements');
+  L.push('}');
+  if (exts.length){
+    L.push('');
+    L.push('# Browser-Erweiterungen für Google Chrome per Richtlinie erzwingen (Administratorrechte nötig)');
+    L.push('$chromeExt = @(' + exts.map(x => psq(x.id)).join(', ') + ')');
+    L.push("$key = 'HKLM:\\SOFTWARE\\Policies\\Google\\Chrome\\ExtensionInstallForcelist'");
+    L.push('New-Item -Path $key -Force | Out-Null');
+    L.push('$i = 1');
+    L.push('foreach ($e in $chromeExt) { Set-ItemProperty -Path $key -Name "$i" -Value "$e;https://clients2.google.com/service/update2/crx"; $i++ }');
+    L.push('# Für Opera und andere Browser: die Links im Tab „Direktlinks“ nutzen.');
+  }
+  if (links.length){
+    L.push('');
+    L.push('# Diese Programme bitte manuell installieren:');
+    links.forEach(x => L.push('#   ' + x.n + ': ' + (x.u || '')));
+  }
+  return L.join('\n');
+}
+
+function buildWinget(){
+  const c = chosenList().filter(x => x.kind !== 'ext' && x.id);
+  if (!c.length) return '# Noch nichts ausgewählt.';
+  return c.map(x => `winget install --id ${x.id} -e --source ${x.src === 'msstore' ? 'msstore' : 'winget'} --accept-package-agreements --accept-source-agreements`).join('\n');
+}
+
+function buildLinks(){
+  const c = chosenList();
+  if (!c.length) return 'Noch nichts ausgewählt.';
+  return c.map(x => {
+    const url = x.u || ('https://duckduckgo.com/?q=' + encodeURIComponent(x.n + ' download windows'));
+    return `${x.n}${x.v ? ' (v' + x.v + ')' : ''}\n${url}`;
+  }).join('\n\n');
+}
+
+function buildIO(){
+  return JSON.stringify({version: 2, selected: [...sel], custom: custom}, null, 2);
+}
+
+const MODES = {
+  ps:     {title: 'Skript (.ps1)', build: buildPS, hint: 'In eine Datei namens installieren.ps1 einfügen und als Administrator ausführen.'},
+  winget: {title: 'winget-Befehle', build: buildWinget, hint: 'Befehle einzeln oder als Liste in PowerShell einfügen.'},
+  links:  {title: 'Direktlinks', build: buildLinks, hint: 'Links direkt aufrufen oder kopieren.'},
+  io:     {title: 'Liste sichern / laden', build: buildIO, hint: 'Speichere den Text. Zum Laden den Text hier einfügen und „Übernehmen“ klicken.'}
+};
+
+function updateOut(){
+  const m = MODES[mode];
+  document.getElementById('out').readOnly = (mode !== 'io');
+  document.getElementById('out').value = m.build();
+  document.getElementById('hint').textContent = m.hint;
+  document.getElementById('apply').style.display = (mode === 'io') ? '' : 'none';
+  document.querySelectorAll('#ptabs .tab').forEach(t => t.classList.toggle('on', t.dataset.m === mode));
+}
+
+function openMode(m){
+  if (mode === m){ mode = null; document.getElementById('panel').classList.remove('open'); return; }
+  mode = m;
+  const tabs = document.getElementById('ptabs');
+  tabs.innerHTML = Object.keys(MODES).map(k => `<button class="tab" data-m="${k}">${MODES[k].title}</button>`).join('');
+  document.getElementById('panel').classList.add('open');
+  updateOut();
+}
+
+// ---------- Ereignisse ----------
+document.getElementById('q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); render(); });
+document.getElementById('chips').addEventListener('click', e => {
+  const b = e.target.closest('[data-cat]'); if (!b) return;
+  activeCat = b.dataset.cat; render();
+});
+document.getElementById('list').addEventListener('change', e => {
+  const k = e.target.dataset.k; if (!k) return;
+  e.target.checked ? sel.add(k) : sel.delete(k);
+  save(); render();
+});
+document.getElementById('list').addEventListener('click', e => {
+  const n = e.target.dataset.del; if (!n) return;
+  e.preventDefault();
+  custom = custom.filter(x => x.n !== n); sel.delete('c:' + n); save(); render();
+});
+document.querySelectorAll('.bar [data-mode]').forEach(b => b.addEventListener('click', () => openMode(b.dataset.mode)));
+document.getElementById('ptabs').addEventListener('click', e => {
+  const t = e.target.closest('[data-m]'); if (!t) return;
+  mode = t.dataset.m; updateOut();
+});
+document.getElementById('copy').addEventListener('click', async () => {
+  const t = document.getElementById('out');
+  const btn = document.getElementById('copy');
+  try{
+    await navigator.clipboard.writeText(t.value);
+    btn.textContent = 'Kopiert ✓'; setTimeout(() => btn.textContent = 'Kopieren', 1500);
+  }catch(err){
+    t.select(); btn.textContent = 'Strg+C drücken'; setTimeout(() => btn.textContent = 'Kopieren', 2000);
+  }
+});
+document.getElementById('apply').addEventListener('click', () => {
+  try{
+    const obj = JSON.parse(document.getElementById('out').value);
+    if (!obj || !Array.isArray(obj.selected)) throw new Error('format');
+    sel = new Set(obj.selected);
+    custom = Array.isArray(obj.custom) ? obj.custom : [];
+    save(); render();
+    document.getElementById('hint').textContent = 'Übernommen.';
+  }catch(err){
+    document.getElementById('hint').textContent = 'Der Text ist keine gültige Liste.';
+  }
+});
+
+document.getElementById('addf').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = document.getElementById('an').value.trim();
+  if (!n) return;
+  if (everything().some(x => x.n.toLowerCase() === n.toLowerCase())) return;
+  custom.push({
+    n, c: document.getElementById('ac').value,
+    id: document.getElementById('aid').value.trim(), src: 'winget', v: '',
+    d: document.getElementById('ad').value.trim(),
+    u: document.getElementById('au').value.trim()
+  });
+  sel.add('c:' + n);
+  save(); e.target.reset(); document.getElementById('ac').value = 'Eigene';
+  render();
+});
+
+// Startwerte
+const catSel = document.getElementById('ac');
+[...DATA.cats, 'Eigene'].forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; catSel.appendChild(o); });
+catSel.value = 'Eigene';
+
+load();
+render();
+</script>
+</body>
+</html>
